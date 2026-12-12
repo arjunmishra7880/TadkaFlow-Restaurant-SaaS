@@ -161,7 +161,7 @@ export function MenuPage() {
     modeParam === "takeaway" ? "takeaway" : modeParam === "delivery" ? "delivery" : "dine_in"
   );
 
-  const [platformName, setPlatformName] = useState("BROTOCOL ServeOS");
+  const [platformName, setPlatformName] = useState("TadkaFlow");
   const [settings, setSettings] = useState<RestaurantSettings | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const [items, setItems] = useState<MenuItem[]>([]);

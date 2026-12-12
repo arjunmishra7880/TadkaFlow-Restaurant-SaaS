@@ -288,7 +288,7 @@ export function BillModal({
             <p className="pt-2 border-t border-[var(--qm-line)]/60 text-[10px] text-center text-[var(--qm-muted)]">
               {whiteLabel
                 ? `Official receipt · ${restaurantName}`
-                : `${restaurantName} · Powered by BROTOCOL ServeOS`}
+                : `${restaurantName} · Powered by TadkaFlow`}
             </p>
           </div>
 

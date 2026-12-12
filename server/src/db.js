@@ -47,7 +47,7 @@ export const DEFAULT_QR_STYLE = {
 db.exec(`
   CREATE TABLE IF NOT EXISTS platform_settings (
     id INTEGER PRIMARY KEY CHECK (id = 1),
-    platform_name TEXT NOT NULL DEFAULT 'Khao Piyo',
+    platform_name TEXT NOT NULL DEFAULT 'TadkaFlow',
     agency_name TEXT NOT NULL DEFAULT 'BROTOCOL',
     agency_tagline TEXT NOT NULL DEFAULT 'White-Label Restaurant QR Menu, Ordering & Kitchen Operations SaaS',
     support_email TEXT NOT NULL DEFAULT 'support@brotocol.local',
@@ -440,7 +440,7 @@ function ensurePlatformRow() {
       `INSERT INTO platform_settings (
         id, platform_name, agency_name, agency_tagline, support_email,
         default_brand_bg, default_brand_accent, pin_hmac_secret, updated_at
-      ) VALUES (1, 'Khao Piyo', 'Khao Piyo', 'White-Label Restaurant QR Menu, Ordering & Kitchen Operations SaaS', 'support@brotocol.local', '#FAF8F5', '#49332A', ?, ?)`
+      ) VALUES (1, 'TadkaFlow', 'TadkaFlow', 'White-Label Restaurant QR Menu, Ordering & Kitchen Operations SaaS', 'support@tadkaflow.local', '#FAF8F5', '#49332A', ?, ?)`
     ).run(secret, now);
     row = db.prepare("SELECT * FROM platform_settings WHERE id = 1").get();
   } else {
@@ -449,9 +449,10 @@ function ensurePlatformRow() {
       db.prepare("UPDATE platform_settings SET pin_hmac_secret = ? WHERE id = 1").run(secret);
       row.pin_hmac_secret = secret;
     }
-    if (row.platform_name === "BROTOCOL ServeOS") {
-      db.prepare("UPDATE platform_settings SET platform_name = 'Khao Piyo' WHERE id = 1").run();
-      row.platform_name = "Khao Piyo";
+    if (row.platform_name === "BROTOCOL ServeOS" || row.platform_name === "Khao Piyo") {
+      db.prepare("UPDATE platform_settings SET platform_name = 'TadkaFlow', agency_name = CASE WHEN agency_name IN ('BROTOCOL', 'Khao Piyo') THEN 'TadkaFlow' ELSE agency_name END WHERE id = 1").run();
+      row.platform_name = "TadkaFlow";
+      if (row.agency_name === "BROTOCOL" || row.agency_name === "Khao Piyo") row.agency_name = "TadkaFlow";
     }
   }
   return row;
@@ -462,8 +463,8 @@ ensurePlatformRow();
 export function getPlatformSettings({ includeSecret = false } = {}) {
   const row = ensurePlatformRow();
   return {
-    platform_name: row.platform_name || "Khao Piyo",
-    agency_name: row.agency_name || "Khao Piyo",
+    platform_name: row.platform_name || "TadkaFlow",
+    agency_name: row.agency_name || "TadkaFlow",
     agency_tagline:
       row.agency_tagline ||
       "White-Label Restaurant QR Menu, Ordering & Kitchen Operations SaaS",
@@ -699,7 +700,7 @@ export function resolveRestaurantContext({ identifier = null, host = null } = {}
         ok: false,
         status: 404,
         code: "domain_not_found",
-        error: "Unknown hostname: this domain is not registered on BROTOCOL ServeOS.",
+        error: "Unknown hostname: this domain is not registered on TadkaFlow.",
         host: cleanHost,
       };
     }

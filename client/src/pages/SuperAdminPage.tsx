@@ -99,8 +99,8 @@ export function SuperAdminPage() {
 
   const [agencyOpen, setAgencyOpen] = useState(false);
   const [agencyForm, setAgencyForm] = useState({
-    platform_name: "Khao Piyo",
-    agency_name: "Khao Piyo",
+    platform_name: "TadkaFlow",
+    agency_name: "TadkaFlow",
     agency_tagline: "White-Label Restaurant QR Menu, Ordering & Kitchen Operations SaaS",
     support_email: "support@brotocol.local",
     default_brand_bg: "#FAF8F5",
@@ -367,13 +367,13 @@ export function SuperAdminPage() {
   if (loading || !data) {
     return (
       <div className="min-h-screen bg-[var(--qm-bg)] flex items-center justify-center">
-        <p className="font-display text-2xl text-[#49332A]">Loading Khao Piyo...</p>
+        <p className="font-display text-2xl text-[#49332A]">Loading TadkaFlow...</p>
       </div>
     );
   }
 
   const stats = data.stats;
-  const platformName = data.platform?.platform_name || "Khao Piyo";
+  const platformName = data.platform?.platform_name || "TadkaFlow";
   const themeStyle = buildVenueThemeStyle(
     data.platform?.default_brand_bg || "#FAF8F5",
     data.platform?.default_brand_accent || "#49332A",

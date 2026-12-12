@@ -271,7 +271,7 @@ export function KitchenPage() {
               {settings?.name || "Restaurant"}
             </h1>
             <p className="text-xs text-[#FAF8F5]/70">
-              {settings?.white_label ? "Kitchen Display System" : "BROTOCOL ServeOS · Kitchen Display"}
+              {settings?.white_label ? "Kitchen Display System" : "TadkaFlow · Kitchen Display"}
             </p>
           </div>
 

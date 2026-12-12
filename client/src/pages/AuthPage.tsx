@@ -27,7 +27,7 @@ export function AuthPage() {
 
   const brandName = tenantContext
     ? tenantContext.name
-    : platform?.platform_name || "Khao Piyo";
+    : platform?.platform_name || "TadkaFlow";
   const themeStyle = buildVenueThemeStyle(
     tenantContext?.brand_bg || platform?.default_brand_bg || "#FAF8F5",
     tenantContext?.primary_color || tenantContext?.brand_accent || platform?.default_brand_accent || "#49332A",

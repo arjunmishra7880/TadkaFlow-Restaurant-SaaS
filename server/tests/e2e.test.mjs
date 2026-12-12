@@ -152,7 +152,7 @@ try {
   // 1. Agency & Public Platform check
   const plat = await req("/api/public/platform");
   assert.equal(plat.status, 200);
-  assert.equal(plat.data.platform.platform_name, "Khao Piyo");
+  assert.equal(plat.data.platform.platform_name, "TadkaFlow");
 
   // 2. Dine-In Customer Workflow + Authoritative Pricing + Duplicate Idempotency
   const menuRes = await req("/api/public/menu?table=4");
@@ -592,7 +592,7 @@ try {
   legacyDb.exec(`
     CREATE TABLE platform_settings (
       id INTEGER PRIMARY KEY CHECK (id = 1),
-      platform_name TEXT NOT NULL DEFAULT 'BROTOCOL ServeOS',
+      platform_name TEXT NOT NULL DEFAULT 'TadkaFlow',
       agency_name TEXT NOT NULL DEFAULT 'BROTOCOL',
       agency_tagline TEXT NOT NULL DEFAULT '',
       support_email TEXT NOT NULL DEFAULT '',

@@ -45,7 +45,7 @@ export function LandingPage() {
     };
   }, [navigate]);
 
-  const brandName = platform?.platform_name || "Khao Piyo";
+  const brandName = platform?.platform_name || "TadkaFlow";
   const themeStyle = buildVenueThemeStyle(
     platform?.default_brand_bg || "#FAF8F5",
     platform?.default_brand_accent || "#49332A",
