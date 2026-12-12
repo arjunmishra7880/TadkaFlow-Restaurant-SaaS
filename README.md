@@ -1,71 +1,140 @@
-# BROTOCOL ServeOS — White-Label Restaurant SaaS Platform
+# TadkaFlow — White-Label Restaurant QR Ordering & Operations SaaS
 
-**BROTOCOL ServeOS** is a self-contained, single-origin, white-label multi-tenant SaaS platform designed strictly for restaurants, cafés, QSRs, bakeries, juice bars, and cloud kitchens. Built with React 19, TypeScript, Tailwind CSS, Node.js, Express 5, SQLite (`node:sqlite`), and WebSockets (`ws`), it operates without any external APIs, external font CDNs, or third-party cloud dependencies.
-
----
-
-## Core Capabilities
-
-### 1. Customer Experience (Zero App Install)
-- **Dine-In QR Ordering (`/scan`, `/menu`, `/r/:slug/scan`, `/r/:slug/menu`)**: Table-bound QR scanning with category filters, Veg-only toggle, search, dish customization (size variants, add-ons, item notes), duplicate-submit idempotency, real-time kitchen tracker, optional 4-digit Table PIN security (`X-Table-Pin-Token`), Call Staff, Spin & Win, Loyalty Wallet, Feedback ratings, Coupon discounts, split-bill math, and UPI/Cash/Card payment submission.
-- **Takeaway Ordering (`/menu?mode=takeaway` or Scan toggle)**: Frictionless pickup ordering requiring only guest Name and Phone (no signup), issuing a `PK-XXX` pickup token and keeping floor tables free.
-- **Restaurant Self-Delivery**: Configurable per restaurant (`delivery_enabled`, flat `delivery_fee`, free-delivery threshold), capturing address + landmark and tracking live fulfillment (`Preparing` -> `Out for Delivery` -> `Delivered`) with restaurant staff—no third-party couriers.
-- **Table Booking (`/reserve`, `/r/:slug/reserve`)**: Guests select date, time (validated against restaurant operating hours), party size, contact info, and requests; generates a `BK-XXXXXX` booking code for live status lookup.
-
-### 2. Restaurant Operations (`/dashboard`, `/waiter`, `/kitchen`)
-- **Owner / Admin Dashboard (`/dashboard`)**: Live `Overview`, `Floor` (table opening/closing/transferring/merging, Table PIN reset, payment settlement), `Orders` (Dine-In/Takeaway/Delivery channel badges, live order edits), `Bookings` (approve, decline, modify, assign table, mark seated), `Service calls`, `Menu`, `QR codes` (QuickMenu-style customizable QR frames, 9 palettes, PNG & ZIP bulk downloads, custom-domain aware), `Staff` (PIN shift lock & audit log), `Reports`, and `Settings` (operating hours, takeaway/delivery rules, white-label theme & domain).
-- **Dedicated Waiter Panel (`/waiter`)**: Fast table & takeaway order entry with waiter attribution synced straight to kitchen and dashboard orders.
-- **Kitchen Display System (`/kitchen`)**: Dark-mode kitchen ticket board with station tabs, elapsed timers, sound alerts, and one-tap progression (`Accept` -> `Preparing` -> `Ready for Pickup` / `Out for Delivery` / `Serve Ready` -> `Complete`).
-
-### 3. Super Admin & Agency White-Label Control (`/super-admin`)
-- **Platform Control Tower**: Provision restaurants (`Starter`, `Pro`, `Enterprise`), configure `plan_status` (`active`, `trial`, `paused`) and renewal dates, assign venue owners, toggle `white_label` attribution (`© Restaurant` vs `Powered by BROTOCOL ServeOS`), customize per-venue colors (`brand_bg`, `brand_accent`) and logos, configure HTTP `Host`-based `custom_domain` routing, manage **Agency Branding** defaults, monitor `Active Admins` count, and watch the cross-venue live feed.
+**TadkaFlow** is a self-hosted, multi-tenant, white-label restaurant QR menu, ordering, table management, and kitchen operations platform built with **React 19 + TypeScript + Tailwind CSS + Vite** and **Node.js + Express + SQLite + WebSockets**.
 
 ---
 
-## Project Structure
+## Features
 
-- `server/src/`
-  - `index.js`: Express 5 REST API, SPA static fallback, security middleware, upload handling
-  - `db.js`: SQLite schema (`node:sqlite` WAL mode), indexes, `custom_domain` Host tenant resolver, `platform_settings`
-  - `auth.js`: `scrypt` password hashing, `qm_session` cookies, signed Table PIN tokens
-  - `security.js`: Sliding-window login rate limiting, authoritative order line pricing, magic-byte upload checks, PIN & hours helpers
-  - `services.js`: Multi-tenant views, reporting, platform overview
-  - `ws.js`: Authenticated `guest` / `staff` / `super` real-time WebSocket broadcaster
-  - `seed.js`: Local starter restaurants, menu items, staff, coupons, and seeded accounts
-- `server/tests/e2e.test.mjs`: Automated API, WebSocket, PIN security, multi-channel ordering, reservation, waiter, custom-domain, and tenant-isolation test suite
-- `client/src/`: React 19 + TypeScript + Tailwind v4 SPA (`pages/`, `components/`, `components/dashboard/`, `lib/`)
+### 1. Portal Login & Role-Based Access (`/`, `/auth`)
+- Clean **Sign In** portal with a **Portal Access** dropdown:
+  - **`Admin`** — Routes to the Restaurant Admin Dashboard (`/dashboard`).
+  - **`Super Admin`** — Routes to the Platform Control Tower (`/super-admin`).
+- Strict role-mismatch validation and no auto-login bypass.
+- Verified custom domains redirect `/` directly to the restaurant's customer QR ordering flow (`/scan`).
+
+### 2. Super Admin Control Tower (`/super-admin`)
+- Multi-tenant restaurant creation, editing, suspension/reactivation, plan management, and white-label branding (`brand_bg`, `primary_color`, `secondary_color`, logo, cover image, custom domain & verification toggle).
+- Platform analytics backed by SQLite aggregations:
+  - KPI cards: **Total Restaurants**, **Active Admins** (count only), **Active Orders**, and **Total Revenue**.
+  - **Monthly Orders & Revenue** (6-month chart).
+  - **Order Types Distribution** (`Dine-In`, `Takeaway`, `Delivery`).
+  - **Refresh Data** control and live WebSocket sync.
+- **Platform Audit Logs** (`platform_audit_logs` via `GET /api/super/audit-logs`) recording Super Admin actions with redacted metadata (no passwords, tokens, or PII).
+
+### 3. Restaurant Admin Dashboard (`/dashboard`) & Kitchen Display (`/kitchen`)
+- **Overview** — Revenue, orders, active tables, ratings, and live notifications.
+- **Floor POS & Seating** — Table management, table PIN locking, transfers, merges, bill closing, and split payments.
+- **Live Orders** — Dine-In, Takeaway, and restaurant-managed Delivery fulfillment synced in real time via WebSockets.
+- **Service Calls** — Real-time guest waiter/water/bill/cleanup call bell requests handled directly in the Admin Panel.
+- **Reservations** — Customer table booking approvals, rejections, and table assignments.
+- **Menu & Catalog** — Categories, dishes, availability toggles, size variants, add-ons, and validated local image uploads.
+- **QR Studio** — Per-table or single QR generation with bulk download, respecting verified custom domains.
+- **Staff & Audit Log**, **Reports & Analytics**, and **Restaurant Settings** (white-label theme colors, UPI ID, GST/service charge, coupons, loyalty, operating hours, takeaway/delivery fees, custom domain status).
+- **Kitchen Display System (`/kitchen`)** — Real-time order tickets and status progression.
+
+### 4. White-Label Customer QR Experience (`/scan`, `/menu`, `/reserve`, `/r/:slug/*`)
+- Preserves legacy QR routes (`/scan?table=X`, `/r/:slug/scan`).
+- Mobile-first digital menu with categories, dietary indicators, variants, add-ons, kitchen notes, cart preview, and live order tracking.
+- **Dine-In**, **Takeaway**, and **Delivery** ordering with server-authoritative pricing and idempotency keys.
+- **Table Reservations** (`/reserve`, `/r/:slug/reserve`), **Call Staff** bell, digital bill, coupon codes, UPI payment submission, and guest feedback.
 
 ---
 
-## Quick Start
+## Architecture & Tech Stack
 
+| Layer | Technology |
+|---|---|
+| Frontend | React 19, TypeScript, React Router, Tailwind CSS, Vite, Lucide React |
+| Backend | Node.js, Express, WebSockets (`ws`), Multer (local image uploads) |
+| Database | SQLite (`node:sqlite`, WAL mode, `PRAGMA foreign_keys = ON`) |
+| Shared Math | `shared/billMath.js` (pure ESM paise-precision pricing, fees, discounts, GST, service charge, rounding) |
+
+### Key Project Structure
+```text
+├── client/                  # React 19 + Vite frontend
+│   └── src/
+│       ├── components/      # Shared modals, BrandMark, PortalLoginCard, dashboard tabs
+│       ├── lib/             # API client, WebSocket hook, billMath wrapper, media helpers
+│       └── pages/           # LandingPage, AuthPage, SuperAdminPage, DashboardPage, KitchenPage, MenuPage, ScanPage, ReservePage
+├── server/
+│   ├── src/
+│   │   ├── index.js         # Express REST API, host isolation, SPA serving
+│   │   ├── db.js            # SQLite connection, schema helpers, tenant resolution, audit logging
+│   │   ├── migrations.js    # Versioned M1 & M2 migrations + rollback & verification
+│   │   ├── services.js      # Billing views, reports, floor state, platform overview analytics
+│   │   ├── security.js      # Headers/CSP, rate limiting, CSRF origin checks, authoritative line pricing
+│   │   ├── auth.js          # Password hashing (scrypt), sessions, table PIN HMAC tokens
+│   │   ├── ws.js            # Multi-tenant WebSocket hub
+│   │   ├── billMath.js      # Re-export of shared/billMath.js
+│   │   └── seed.js          # Starter demo tenants, catalog, and accounts
+│   └── tests/
+│       └── e2e.test.mjs     # End-to-end API, WS, isolation, billMath, security, and migration/rollback tests
+├── shared/
+│   ├── billMath.js          # Single source of truth for order/bill calculations
+│   └── billMath.d.ts        # TypeScript declarations for shared billMath
+└── package.json             # Root scripts
+```
+
+---
+
+## Database Highlights (Migrations M1 & M2)
+- **Versioned Migrations (`schema_migrations`)** with automatic `.bak` snapshots before persistent schema upgrades.
+- **21 normalized tables**, `18` child tables enforcing SQLite `FOREIGN KEY` constraints (`PRAGMA foreign_key_check = 0` violations).
+- **`service_units`**: Normalized dining tables, `TAKEAWAY`, and `DELIVERY` operational destinations per restaurant.
+- **`order_items`**: Immutable relational line-item snapshots (`item_name_snapshot`, `base_unit_price`, `addons_unit_total`, `unit_price_snapshot`, `selected_variant`, `modifiers_json`, `line_total`) so menu renames, price changes, or deletions never alter historical orders.
+- **`platform_audit_logs`**: Redacted Super Admin audit log trail.
+- **Custom domain uniqueness** enforced by `idx_restaurants_custom_domain` partial unique index.
+
+---
+
+## Security
+- `requireAuth` & `requireSuperAdmin` guards on all `/api/admin/*` and `/api/super/*` endpoints with tenant scoping (`req.restaurantId`).
+- Strict `Host`-header tenant resolution (`404` unknown hosts, `403` unverified custom domains and cross-tenant spoofing/login/cancel attempts).
+- `httpOnly`, `sameSite: "lax"` session cookies and `scrypt` password hashing.
+- CSRF `Origin` validation on mutating authenticated routes (`403 csrf_origin_mismatch`).
+- Rate limiting on login attempts (`429`) and public write endpoints (`429` with `Retry-After`).
+- Security headers: `Content-Security-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy`, and `X-Powered-By` disabled.
+- Server-side authoritative pricing via `shared/billMath.js` and image magic-byte upload validation.
+
+---
+
+## Getting Started
+
+### 1. Install Dependencies
 ```bash
-# Install dependencies (if not already installed)
-npm --prefix server install
+npm install
 npm --prefix client install
+npm --prefix server install
+```
 
-# Build production frontend bundle (client/dist)
+### 2. Build Frontend
+```bash
 npm run build
+```
 
-# Run automated backend, WebSocket & security E2E tests
-npm test
-
-# Start production single-origin server (http://127.0.0.1:4000)
+### 3. Run Production Server
+```bash
 npm start
 ```
+The app and WebSocket server listen on **http://localhost:4000/** (also `http://127.0.0.1:4000/`).
 
-Development mode (concurrent API + Vite dev server):
-
+### 4. Run Automated Tests
 ```bash
-npm run dev
+npm test
 ```
 
 ---
 
-## Local Routes & Accounts Reference
+## Seeded Local Demo Accounts
+Created automatically on first run by [server/src/seed.js](server/src/seed.js):
+- **Super Admin** (select **`Super Admin`** in the dropdown): `ADMINCAS` / `ADMINCAS@BROTOCOL2026` *(also `super@qserve.local` / `SuperQServe123!`)*
+- **Restaurant Admin** (select **`Admin`** in the dropdown): `owner@qserve.local` / `QServe123!` *(and second tenant `saffron@qserve.local`)*
 
-- **Public Showcase:** `/`
-- **Sign In:** `/auth`
-- **Customer Flow:** `/scan?table=4`, `/menu?mode=takeaway`, `/reserve`, `/r/:slug/scan`, `/r/:slug/reserve`
-- **Restaurant Staff:** `/dashboard`, `/waiter`, `/kitchen`
-- **Platform Super Admin:** `/super-admin` (Super Admin ID: `ADMINCAS` / Password: `ADMINCAS@BROTOCOL2026`, or seeded restaurant owner `owner@qserve.local`)
+> Change default credentials before deploying publicly.
+
+---
+
+## Documentation
+- [MILESTONE_1_IMPLEMENTATION.md](MILESTONE_1_IMPLEMENTATION.md) · [DOMAIN_ROUTING.md](DOMAIN_ROUTING.md) · [TENANT_ISOLATION.md](TENANT_ISOLATION.md) · [DATABASE_MIGRATION_REPORT.md](DATABASE_MIGRATION_REPORT.md) · [TEST_RESULTS.md](TEST_RESULTS.md)
+- [MILESTONE_2_IMPLEMENTATION.md](MILESTONE_2_IMPLEMENTATION.md) · [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) · [DATABASE_MIGRATION_REPORT_M2.md](DATABASE_MIGRATION_REPORT_M2.md) · [BILL_CALCULATION_SPEC.md](BILL_CALCULATION_SPEC.md) · [PLATFORM_AUDIT_LOGS.md](PLATFORM_AUDIT_LOGS.md) · [TEST_RESULTS_M2.md](TEST_RESULTS_M2.md)
